@@ -41,3 +41,170 @@ el('run').onclick=()=>{
  el('out').textContent=times(s).length?'Last time mentioned — '+fmt(r.last)+'\nClosest wording — '+fmt(r.guess)+'\n'+(r.example?'Closest example: '+r.example:'No overlap. Used the last time.')+'\nThese are guesses. Check the original conversation.':'Include a time like 18:30.'
 }
 render()
+
+const measurements = [
+  {
+    "model": "qwen2.5:1.5b",
+    "mode": "plain",
+    "group": "full",
+    "correct": 53,
+    "total": 96,
+    "pairs": 5,
+    "none": 0,
+    "missed": 0,
+    "invalid": 0,
+    "ms": 527.6
+  },
+  {
+    "model": "qwen2.5:1.5b",
+    "mode": "plain",
+    "group": "new",
+    "correct": 38,
+    "total": 72,
+    "pairs": 2,
+    "none": 0,
+    "missed": 0,
+    "invalid": 0,
+    "ms": 533.5
+  },
+  {
+    "model": "qwen2.5:1.5b",
+    "mode": "guided",
+    "group": "full",
+    "correct": 57,
+    "total": 96,
+    "pairs": 9,
+    "none": 0,
+    "missed": 0,
+    "invalid": 0,
+    "ms": 697.0
+  },
+  {
+    "model": "qwen2.5:1.5b",
+    "mode": "guided",
+    "group": "new",
+    "correct": 40,
+    "total": 72,
+    "pairs": 4,
+    "none": 0,
+    "missed": 0,
+    "invalid": 0,
+    "ms": 693.0
+  },
+  {
+    "model": "llama3.2:3b",
+    "mode": "plain",
+    "group": "full",
+    "correct": 47,
+    "total": 96,
+    "pairs": 13,
+    "none": 17,
+    "missed": 2,
+    "invalid": 27,
+    "ms": 1182.0
+  },
+  {
+    "model": "llama3.2:3b",
+    "mode": "plain",
+    "group": "new",
+    "correct": 38,
+    "total": 72,
+    "pairs": 12,
+    "none": 14,
+    "missed": 1,
+    "invalid": 16,
+    "ms": 1179.8
+  },
+  {
+    "model": "llama3.2:3b",
+    "mode": "guided",
+    "group": "full",
+    "correct": 64,
+    "total": 96,
+    "pairs": 24,
+    "none": 27,
+    "missed": 9,
+    "invalid": 12,
+    "ms": 1882.7
+  },
+  {
+    "model": "llama3.2:3b",
+    "mode": "guided",
+    "group": "new",
+    "correct": 48,
+    "total": 72,
+    "pairs": 18,
+    "none": 23,
+    "missed": 6,
+    "invalid": 8,
+    "ms": 1870.8
+  },
+  {
+    "model": "gemma2:2b",
+    "mode": "plain",
+    "group": "full",
+    "correct": 71,
+    "total": 96,
+    "pairs": 26,
+    "none": 24,
+    "missed": 7,
+    "invalid": 4,
+    "ms": 1754.8
+  },
+  {
+    "model": "gemma2:2b",
+    "mode": "plain",
+    "group": "new",
+    "correct": 50,
+    "total": 72,
+    "pairs": 17,
+    "none": 21,
+    "missed": 6,
+    "invalid": 3,
+    "ms": 1752.3
+  },
+  {
+    "model": "gemma2:2b",
+    "mode": "guided",
+    "group": "full",
+    "correct": 76,
+    "total": 96,
+    "pairs": 29,
+    "none": 26,
+    "missed": 2,
+    "invalid": 2,
+    "ms": 2127.2
+  },
+  {
+    "model": "gemma2:2b",
+    "mode": "guided",
+    "group": "new",
+    "correct": 57,
+    "total": 72,
+    "pairs": 22,
+    "none": 23,
+    "missed": 1,
+    "invalid": 1,
+    "ms": 2120.3
+  }
+]
+function showScores(group) {
+  const subset = measurements.filter(r => r.group === group)
+  const n = subset[0].total
+  const empty = n === 96 ? 32 : 28
+  el('matrix6').replaceChildren()
+  for (const r of subset) {
+    const row = el('matrix6').insertRow()
+    for (const value of [r.model + ' · ' + r.mode, r.correct+'/'+n,
+      r.pairs+'/'+(n/2), r.none+'/'+empty, Math.round(r.ms)+' ms']) {
+      row.insertCell().textContent = value
+    }
+  }
+  el('all6').setAttribute('aria-pressed', String(n === 96))
+  el('new6').setAttribute('aria-pressed', String(n === 72))
+  const best = subset.reduce((a,b) => a.correct >= b.correct ? a : b)
+  el('note6').textContent = best.model+' ('+best.mode+') scored '+(100*best.correct/n).toFixed(1)+'% overall. It correctly returned NONE in '+best.none+' of '+empty+' unconfirmed chats and returned NONE for '+best.missed+' confirmed plans.'
+}
+el('all6').onclick = () => showScores('full')
+el('new6').onclick = () => showScores('new')
+showScores('full')

@@ -5,7 +5,13 @@
 <header><span><svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#ffda76"/><path d="M18 5V18L10 25M18 18L7 21" stroke="#103f36" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>Confirmed or Pending?</span><nav><a href="#results">Results</a><a href="#try">Try your own</a></nav></header>
 <main id="play"><div><small id="case"></small><h1 id="question"></h1><p>Which time belongs on the calendar? Pick “Neither” if nothing is confirmed.</p><div class="answers" id="choices"></div><div role=status id="reply" hidden></div><button class="link" id="flip">Change just the last message</button></div>
 <article><div class="line"><strong id="event"></strong><small id="version"></small></div><div id="chat"></div><button id="next" class="solid">Next conversation</button></article></main>
-<section id="results"><small>THE EXPERIMENT</small><h2>One message changes the answer.</h2><p>“I’ll call them” leaves dinner at seven. “I called and they moved us” makes it eight. We ran Qwen2.5 1.5B twice per chat. The second prompt reminded it to keep a booking until someone explicitly changed or cancelled it.</p>
+<section id="results"><small>96 CHATS · 576 PREDICTIONS</small><h2>Which model kept track?</h2>
+<p>Each model read the same chats twice. The guided prompt reminded it that asking to change a plan doesn’t make the change final.</p>
+<div class="line"><button id="all6" aria-pressed="true">All 96 chats</button><button id="new6" aria-pressed="false">72 new chats</button></div>
+<div style="overflow:auto"><table style="min-width:540px"><thead><tr><th>Model</th><th>Correct</th><th>Both endings</th><th>Correct NONE</th><th>Median</th></tr></thead><tbody id="matrix6"></tbody></table></div>
+<p id="note6"></p><p>NONE means no time was confirmed. Each model ran on a separate CPU runner, so timings are approximate. These results cover fictional chats only.</p>
+<a href="https://github.com/ShivamJhaa1/confirmed-or-pending#three-models-576-predictions">See all scores and raw answers</a></section>
+<section><small>ORIGINAL QUIZ · 24 TEST CHATS</small><h2>One message changes the answer.</h2><p>“I’ll call them” leaves dinner at seven. “I called and they moved us” makes it eight. We ran Qwen2.5 1.5B twice per chat. The second prompt reminded it to keep a booking until someone explicitly changed or cancelled it.</p>
 <table><thead><tr><th>Method</th><th>Correct chats</th><th>Both endings correct</th></tr></thead><tbody id="stats"></tbody></table>
 <p><strong>The reminder fixed two mistakes.</strong> Qwen picked up a restaurant switch and an approved deadline extension. But in all four chats with no confirmed time, both prompts still produced a time.</p>
 <p>These are recorded results from 12 fictional pairs. They describe this small test only. <a href="https://github.com/ShivamJhaa1/confirmed-or-pending/actions/runs/52979272186">View the benchmark run</a></p>

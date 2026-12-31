@@ -6,6 +6,38 @@ A restaurant booked your table for 19:00. Two friends suggest 20:00. Someone say
 
 Change the last message and see whether the prediction changes with it. You can also enter a fictional chat in the browser. The demo processes it locally.
 
+## Three models, 576 predictions
+
+[GitHub run](https://github.com/ShivamJhaa1/confirmed-or-pending/actions/runs/52985432548) · [Raw answers and timings](results) · [Scoring code](score_models.py)
+
+Each model saw the same 96 test conversations twice. The guided prompt adds a reminder to keep existing plans until explicitly changed or cancelled. Both prompts require an exact 24-hour time or NONE. Extra text counts as an error. Each pair requires two correct answers.
+
+### All test chats
+
+| Model | Prompt | Correct / 96 | Accuracy | Pairs / 48 | Correct NONE / 32 | False NONE / 64 | Invalid | Median ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| qwen2.5:1.5b | plain | 53 | 55.2% | 5 | 0 | 0 | 0 | 527.6 |
+| qwen2.5:1.5b | guided | 57 | 59.4% | 9 | 0 | 0 | 0 | 697.0 |
+| llama3.2:3b | plain | 47 | 49.0% | 13 | 17 | 2 | 27 | 1182.0 |
+| llama3.2:3b | guided | 64 | 66.7% | 24 | 27 | 9 | 12 | 1882.7 |
+| gemma2:2b | plain | 71 | 74.0% | 26 | 24 | 7 | 4 | 1754.8 |
+| gemma2:2b | guided | 76 | 79.2% | 29 | 26 | 2 | 2 | 2127.2 |
+
+### New chats only
+
+| Model | Prompt | Correct / 72 | Accuracy | Pairs / 36 | Correct NONE / 28 | False NONE / 44 | Invalid | Median ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| qwen2.5:1.5b | plain | 38 | 52.8% | 2 | 0 | 0 | 0 | 533.5 |
+| qwen2.5:1.5b | guided | 40 | 55.6% | 4 | 0 | 0 | 0 | 693.0 |
+| llama3.2:3b | plain | 38 | 52.8% | 12 | 14 | 1 | 16 | 1179.8 |
+| llama3.2:3b | guided | 48 | 66.7% | 18 | 23 | 6 | 8 | 1870.8 |
+| gemma2:2b | plain | 50 | 69.4% | 17 | 21 | 6 | 3 | 1752.3 |
+| gemma2:2b | guided | 57 | 79.2% | 22 | 23 | 1 | 1 | 2120.3 |
+
+The 72 new chats are part of the full 96. Each model ran on a separate GitHub CPU runner with one warm-up, temperature 0 and a 32-token limit. Prompt order alternated across examples. Median wall time includes local HTTP and prompt processing. Hardware, caching and output length can affect it. This is a single run on synthetic messages.
+
+Run `python score_models.py` to verify the tables offline. Each stored row contains the pair number in pairs-v2.json (one-based), variant, prompt type, trimmed answer and milliseconds. To repeat inference, use **Actions → Three-model comparison → Run workflow**, or pull each model with Ollama and run `python benchmark.py llama3.2:3b` with each tag in turn. Put the three resulting JSON files in a separate checkout's results folder to rescore.
+
 ## Expanded dataset · 120 conversations
 
 [Explore the 60 pairs](pairs-v2.json). The first 15 pairs preserve the original experiment. Another 45 cover football, group trips, university deadlines, dining, dates and appointments. Each pair shares a chat history. Only the final message changes, and it must change the answer.
@@ -33,7 +65,7 @@ python evaluate.py --dataset new --split test --model qwen2.5:1.5b
 
 The first three commands work offline with Python alone. The final two require Ollama and the model described below. Each chat gets a plain and guided prompt. To score all 96 test chats, change `new` to `v2` in the last command. Each dataset and split has its own output filename.
 
-The last-time rule scored **43/96** overall and **33/72** on new test chats. It never got both endings of a pair right (0/48 overall and 0/36 new). The website, Windows shortcut, GitHub workflow and default CLI still reproduce the original experiment. The Qwen results below apply only to that original test.
+The last-time rule scored **43/96** overall and **33/72** on new test chats. It never got both endings of a pair right (0/48 overall and 0/36 new). The original quiz, Windows shortcut, Qwen workflow and default CLI still reproduce the original experiment. The Qwen results below apply only to that original test.
 
 ## Original benchmark · What happened in 24 chats?
 
