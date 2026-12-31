@@ -203,7 +203,7 @@ function showScores(group) {
   el('all6').setAttribute('aria-pressed', String(n === 96))
   el('new6').setAttribute('aria-pressed', String(n === 72))
   const best = subset.reduce((a,b) => a.correct >= b.correct ? a : b)
-  el('note6').textContent = best.model+' ('+best.mode+') scored '+(100*best.correct/n).toFixed(1)+'% overall. It correctly returned NONE in '+best.none+' of '+empty+' unconfirmed chats and returned NONE for '+best.missed+' confirmed plans.'
+  el('note6').textContent = best.model+' ('+best.mode+') scored '+(100*best.correct/n).toFixed(1)+'% overall. It correctly returned NONE in '+best.none+' of '+empty+' unconfirmed chats and returned NONE for '+best.missed+(best.missed===1?' confirmed plan.':' confirmed plans.')
 }
 el('all6').onclick = () => showScores('full')
 el('new6').onclick = () => showScores('new')
