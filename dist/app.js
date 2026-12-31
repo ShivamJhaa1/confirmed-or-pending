@@ -188,23 +188,3 @@ const measurements = [
     "ms": 2120.3
   }
 ]
-function showScores(group) {
-  const subset = measurements.filter(r => r.group === group)
-  const n = subset[0].total
-  const empty = n === 96 ? 32 : 28
-  el('matrix6').replaceChildren()
-  for (const r of subset) {
-    const row = el('matrix6').insertRow()
-    for (const value of [r.model + ' · ' + r.mode, r.correct+'/'+n,
-      r.pairs+'/'+(n/2), r.none+'/'+empty, Math.round(r.ms)+' ms']) {
-      row.insertCell().textContent = value
-    }
-  }
-  el('all6').setAttribute('aria-pressed', String(n === 96))
-  el('new6').setAttribute('aria-pressed', String(n === 72))
-  const best = subset.reduce((a,b) => a.correct >= b.correct ? a : b)
-  el('note6').textContent = best.model+' ('+best.mode+') scored '+(100*best.correct/n).toFixed(1)+'% overall. It correctly returned NONE in '+best.none+' of '+empty+' unconfirmed chats and returned NONE for '+best.missed+(best.missed===1?' confirmed plan.':' confirmed plans.')
-}
-el('all6').onclick = () => showScores('full')
-el('new6').onclick = () => showScores('new')
-showScores('full')

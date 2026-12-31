@@ -8,6 +8,16 @@ A restaurant booked your table for 19:00. Two friends suggest 20:00. Someone say
 
 Change the last message and see whether the prediction changes with it. You can also enter a fictional chat in the browser. The demo processes it locally.
 
+## Explore the dashboard
+
+[Play five chats](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#challenge) · [Compare models](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#results) · [Download CSV or JSON](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#download)
+
+Each round draws five different scenarios and compares your exact answers with the three recorded guided responses. A short round is for practice. The research scores use the full test set or its 72 newer chats.
+
+The confusion matrices separate time, NONE and invalid outputs. A time can be well formatted but wrong. Use exact accuracy to check the time itself. Downloads include all 576 records regardless of the selected subset. Raw answers have surrounding whitespace stripped by the evaluator.
+
+Run `python build_dashboard.py` from the repository root to regenerate the browser data and `python -m unittest` to verify it. Open `dist/index.html` locally without a server.
+
 ## Three models, 576 predictions
 
 [GitHub run](https://github.com/ShivamJhaa1/confirmed-or-pending/actions/runs/52985432548) · [Raw answers and timings](results) · [Scoring code](score_models.py)
