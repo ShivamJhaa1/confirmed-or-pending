@@ -20,3 +20,9 @@ function predict(chat,exclude){
 const test=cases.filter(c=>c[0]==='test')
 const rows=test.map(c=>c.slice(3).map(([m,y])=>({...predict([...c[2],m].join('\n'),c),y})))
 function score(k){return [rows.flat().filter(r=>r[k]===r.y).length,rows.filter(pair=>pair.every(r=>r[k]===r.y)).length]}
+
+// The run alternated plain and guided for each chat, in pairs.json order.
+rows.flat().forEach((row, index) => {
+  row.plain = benchmark.answers[index * 2]
+  row.guided = benchmark.answers[index * 2 + 1]
+})

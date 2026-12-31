@@ -14,6 +14,10 @@ function render(){
  const r=predict(s,c)
  el('reply').hidden=false
  el('reply').textContent=(x===ans?'Correct. ':'Answer — '+fmt(ans)+'. ')+(!i?(v?'Maya confirmed the change. ':'A promise to call leaves the original booking in place. '):'')+'Last time — '+fmt(r.last)+'. Wording match — '+fmt(r.guess)+'.'
+ if(i>=3){
+   const saved=rows[i-3][v]
+   el('reply').textContent+=' Recorded Qwen guesses — plain '+fmt(saved.plain)+', guided '+fmt(saved.guided)+'.'
+ }
  }
  el('choices').append(b)
  }
@@ -21,14 +25,14 @@ function render(){
 }
 el('flip').onclick=()=>{v=1-v;render()}
 el('next').onclick=()=>{i=(i+1)%15;v=0;render();el('play').scrollIntoView()}
-for(const [k,name] of [['last','Last time mentioned'],['guess','Closest wording']]){
+for(const [k,name] of [['last','Last time mentioned'],['guess','Closest wording'],['plain','Qwen · plain'],['guided','Qwen · guided']]){
  const [n,p]=score(k);el('stats').innerHTML+='<tr><td>'+name+'</td><td>'+n+' / 24</td><td>'+p+' / 12</td></tr>'
 }
 test.forEach((c,j)=>{
  const b=document.createElement('button');b.className='link';b.textContent=c[1]
  b.onclick=()=>{i=j+3;v=0;render();el('play').scrollIntoView()}
  el('audit').append(b)
- rows[j].forEach((r,t)=>{const line=document.createElement('div');line.textContent=(t?'B':'A')+' · Answer '+fmt(r.y)+' · Last '+fmt(r.last)+' · Match '+fmt(r.guess);el('audit').append(line)})
+ rows[j].forEach((r,t)=>{const line=document.createElement('div');line.textContent=(t?'B':'A')+' · Answer '+fmt(r.y)+' · Last '+fmt(r.last)+' · Match '+fmt(r.guess)+' · Plain '+fmt(r.plain)+' · Guided '+fmt(r.guided);el('audit').append(line)})
 })
 el('draft').value=[...cases[0][2],cases[0][3][0]].join('\n')
 el('draft').oninput=()=>el('out').textContent=''

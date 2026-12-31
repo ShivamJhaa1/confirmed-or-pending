@@ -43,10 +43,12 @@ def request_model(model, message):
 
 def evaluate(split, model=None):
     rows = []
-    for case in cases(split):
+    batch = list(cases(split))
+    for index, case in enumerate(batch, 1):
         times = CLOCK.findall(case["chat"])
         guesses = [("last mention", times[-1] if times else "NONE", "")]
         if model:
+            print(f"[{index}/{len(batch)}] {case['event']} ({case['variant']})", flush=True)
             for setting in ("plain", "guided"):
                 msg = prompt(case["event"], case["chat"], setting == "guided")
                 guesses.append((setting, request_model(model, msg), msg))
