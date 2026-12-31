@@ -14,9 +14,12 @@ GUIDE = ("Keep an existing confirmation until it is explicitly changed or cancel
          "Return NONE if no confirmed time remains.")
 
 
-def cases(split):
-    pairs = json.loads((ROOT / "pairs.json").read_text(encoding="utf-8"))
+def cases(split, dataset="v1"):
+    filename = "pairs.json" if dataset == "v1" else "pairs-v2.json"
+    pairs = json.loads((ROOT / filename).read_text(encoding="utf-8"))
     for i, (group, event, prefix, a, b) in enumerate(pairs, start=1):
+        if dataset == "new" and i <= 15:
+            continue
         if group != split:
             continue
         for variant, (ending, expected) in zip("AB", [a, b]):
@@ -41,9 +44,9 @@ def request_model(model, message):
         return json.load(response)["response"].strip()
 
 
-def evaluate(split, model=None):
+def evaluate(split, model=None, dataset="v1"):
     rows = []
-    batch = list(cases(split))
+    batch = list(cases(split, dataset))
     for index, case in enumerate(batch, 1):
         times = CLOCK.findall(case["chat"])
         guesses = [("last mention", times[-1] if times else "NONE", "")]
@@ -79,13 +82,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--model", help="Installed local Ollama tag. Omit to run only the rule.")
+    parser.add_argument("--dataset", choices=["v1", "v2", "new"], default="v1",
+                        help="Original demo, complete expansion, or added pairs only.")
     args = parser.parse_args()
     try:
-        rows = evaluate(args.split, args.model)
+        rows = evaluate(args.split, args.model, args.dataset)
     except (urllib.error.URLError, TimeoutError, KeyError) as err:
         raise SystemExit(f"Local model request failed ({err}). Check Ollama and its model tag.") from err
     summary(rows)
     dest = ROOT / ("comparison" if args.model else "baseline")
+    if args.dataset != "v1":
+        dest = dest.with_name(dest.name + "-" + args.dataset)
     path = dest.with_name(dest.name + "-" + args.split + ".csv")
     with path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=rows[0].keys(), lineterminator="\n")

@@ -6,7 +6,36 @@ A restaurant booked your table for 19:00. Two friends suggest 20:00. Someone say
 
 Change the last message and see whether the prediction changes with it. You can also enter a fictional chat in the browser. The demo processes it locally.
 
-## What happened in 24 chats?
+## Expanded dataset · 120 conversations
+
+[Explore the 60 pairs](pairs-v2.json). The first 15 pairs preserve the original experiment. Another 45 cover football, group trips, university deadlines, dining, dates and appointments. Each pair shares a chat history. Only the final message changes, and it must change the answer.
+
+| Split | Chats | Confirmed time | NONE | New chats |
+| --- | ---: | ---: | ---: | ---: |
+| Development | 24 | 16 | 8 | 18 |
+| Test | 96 | 64 | 32 | 72 |
+
+Both endings stay in the same split. Use development examples to refine prompts. For the next comparison, freeze the prompt first and report the 72 new test chats separately because the original results have already informed the project. The new subset overlaps with the full dataset. Never add their scores together.
+
+Each record contains the split, event, shared messages and two [last message, correct answer] lists. Keep an existing time until a definite change or cancellation. A proposal, waitlist or unrelated arrival time cannot establish a booking. Use NONE for cancellations without replacement or plans still under discussion.
+
+These fictional English examples were written with AI assistance. They use 24-hour times. Automated checks cover uniqueness, pair integrity, label format and split counts. Independent human annotation is still pending. The selected share of unconfirmed cases is a design choice and says nothing about how common they are in real conversations.
+
+### Run the expanded evaluation
+
+```powershell
+python -m unittest -v
+python evaluate.py --dataset v2 --split test
+python evaluate.py --dataset new --split test
+python evaluate.py --dataset v2 --split dev --model qwen2.5:1.5b
+python evaluate.py --dataset new --split test --model qwen2.5:1.5b
+```
+
+The first three commands work offline with Python alone. The final two require Ollama and the model described below. Each chat gets a plain and guided prompt. To score all 96 test chats, change `new` to `v2` in the last command. Each dataset and split has its own output filename.
+
+The last-time rule scored **43/96** overall and **33/72** on new test chats. It never got both endings of a pair right (0/48 overall and 0/36 new). The website, Windows shortcut, GitHub workflow and default CLI still reproduce the original experiment. The Qwen results below apply only to that original test.
+
+## Original benchmark · What happened in 24 chats?
 
 | Method | Correct chats | Both endings correct |
 | --- | ---: | ---: |
