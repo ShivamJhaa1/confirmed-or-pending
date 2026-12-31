@@ -1,0 +1,44 @@
+name: Qwen paired benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OLLAMA_HOST: 127.0.0.1:11434
+      MODEL: qwen2.5:1.5b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check examples and baselines
+        run: |
+          python3 -m unittest -v
+          node test-demo.cjs
+      - name: Run both prompts against the same local model
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/ollama"
+          curl -fsSL --retry 3 https://ollama.com/download/ollama-linux-amd64.tar.zst | tar --zstd -xf - -C "$RUNNER_TEMP/ollama"
+          export PATH="$RUNNER_TEMP/ollama/bin:$PATH"
+          ollama serve > "$RUNNER_TEMP/server.log" 2>&1 &
+          trap 'kill $! || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 1; done
+          ollama pull "$MODEL" 2> "$RUNNER_TEMP/pull.log" || { tail -c 800 "$RUNNER_TEMP/pull.log"; exit 1; }
+          curl -fsS http://127.0.0.1:11434/api/tags
+          echo
+          python3 -u evaluate.py --model "$MODEL" --split dev
+          python3 -u evaluate.py --model "$MODEL" --split test
+          python3 -c 'import csv,json; print("PREDICTIONS",json.dumps([r["answer"] for r in csv.DictReader(open("comparison-test.csv"))],ensure_ascii=True))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qwen-predictions
+          path: comparison-*.csv
+          retention-days: 7
+          if-no-files-found: error
