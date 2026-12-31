@@ -72,7 +72,7 @@
         status.textContent='Ready. Choose Ask Qwen to run a prediction.'
       }else{
         const a=data.answer
-        status.textContent='Qwen returned “'+a+'”'+(a==='NONE'||times(original).includes(a)?'':' · Check this answer. It is not a time in the chat.')
+        status.textContent=explainOutput(a,original)
       }
     }
     worker.postMessage(null)

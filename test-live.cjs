@@ -12,3 +12,7 @@ for (const [chat,expected] of [
   ['Jo: Meet at 7:05','07:05']
 ]) assert.equal(livePredict(normalizeChat(chat)).current,expected,chat)
 console.log('Live predictor checks passed')
+const explain = new Function(code+'\nreturn explainOutput')()
+assert.match(explain('The time you mentioned (15:30) is confirmed.', 'At 15:30'), /mentioned 15:30/)
+assert.match(explain('10:00 or 11:00', '10:00 or 11:00'), /did not give/)
+assert.match(explain('18:00', '10:00'), /did not give/)

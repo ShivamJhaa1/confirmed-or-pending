@@ -75,3 +75,12 @@ function normalizeChat(text){
     (_,h,m,p)=>String(Number(h)%12+(p.toLowerCase()==='p'?12:0)).padStart(2,'0')+':'+(m||'00'))
     .replace(/\b(\d):([0-5]\d)\b/g,'0$1:$2')
 }
+function explainOutput(raw,chat){
+  const valid=times(chat)
+  if(raw==='NONE'||valid.includes(raw))return 'Qwen returned “'+raw+'”'
+  const found=[...new Set(times(raw))]
+  const hint=found.length===1 && valid.includes(found[0]) && !/\bNONE\b/i.test(raw)
+    ? 'Qwen mentioned '+found[0]+'. Check the wording before using it.'
+    : 'Qwen did not give a single valid answer. Check the original chat.'
+  return hint+' Raw output (limited to 16 tokens) — “'+raw+'”'
+}
