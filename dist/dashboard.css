@@ -41,3 +41,10 @@ caption{text-align:left;font:bold 17px Arial;padding-bottom:12px}
 #download small{color:#ffda76}
 @media(max-width:950px){#matrices{grid-template-columns:1fr}.split,.legacy{grid-template-columns:1fr;gap:14px}}
 @media(max-width:760px){#challenge{gap:18px;display:flex;flex-direction:column;align-items:stretch}#challenge article{order:1}#board{margin:12px 0}#board div{padding:4px 0}#challenge h1{font-size:45px}#challenge .fine{margin:8px 0}#challenge,section{padding:26px 0}#bars button{grid-template-columns:138px 1fr 48px;font-size:14px}#download{padding:22px 15px}nav{gap:12px}#challenge h1 em{display:inline}#challenge .answers{margin:16px 0 6px}}
+.livebox{background:#e2eee8;border-left:5px solid #006854;padding:22px;min-width:0;overflow-wrap:anywhere}
+.livebox h3{margin:8px 0 16px;font-size:36px}
+#trace strong{display:block;color:#175644;font-size:14px}
+#trace li{margin-bottom:10px}
+#try textarea{margin-bottom:0}
+#try button:disabled{opacity:.6;cursor:default}
+#modelStatus{overflow-wrap:anywhere}

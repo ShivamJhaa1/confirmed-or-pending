@@ -35,11 +35,6 @@ test.forEach((c,j)=>{
  rows[j].forEach((r,t)=>{const line=document.createElement('div');line.textContent=(t?'B':'A')+' · Answer '+fmt(r.y)+' · Last '+fmt(r.last)+' · Match '+fmt(r.guess)+' · Plain '+fmt(r.plain)+' · Guided '+fmt(r.guided);el('audit').append(line)})
 })
 el('draft').value=[...cases[0][2],cases[0][3][0]].join('\n')
-el('draft').oninput=()=>el('out').textContent=''
-el('run').onclick=()=>{
- const s=el('draft').value.trim(),r=predict(s,cases.find(c=>s.startsWith(c[2].join('\n'))))
- el('out').textContent=times(s).length?'Last time mentioned — '+fmt(r.last)+'\nClosest wording — '+fmt(r.guess)+'\n'+(r.example?'Closest example: '+r.example:'No overlap. Used the last time.')+'\nThese are guesses. Check the original conversation.':'Include a time like 18:30.'
-}
 render()
 
 const measurements = [

@@ -8,6 +8,20 @@ A restaurant booked your table for 19:00. Two friends suggest 20:00. Someone say
 
 Change the last message and see whether the prediction changes with it. You can also enter a fictional chat in the browser. The demo processes it locally.
 
+## [Predict a new conversation](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#try)
+
+Try this fictional exchange, then change the final line to “They switched us to 8 pm.”
+
+> Ben · Table booked for 7 pm  
+> Jo · What about 8 pm?  
+> Ben · I will ask.
+
+The browser normalizes times, then fits a small three-class logistic regression to hand-written examples in [live.js](dist/live.js). Each line keeps the current plan, selects the latest candidate time or clears the plan. Expand the decision trace to see these updates. The original last-time and nearest-wording baselines remain available. Run `node test-live.cjs` to check representative inputs.
+
+The optional [Qwen2.5 0.5B Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct) path uses Transformers.js 3.7.2 in a worker. Choose **Load Qwen**, then **Ask Qwen**. The first run downloads roughly 512 MB plus runtime files from Hugging Face and jsDelivr. A compatible desktop browser and enough memory are required. The instant predictor works independently. Serve the files over HTTPS or localhost for the worker.
+
+Neither live model is the 1.5B Qwen benchmark. The scores below describe the recorded experiments only. Type fictional English messages about one event, using one line per message. Multiple events, ambiguous replies and negation can cause mistakes. The app does not save or submit the chat to a prediction server.
+
 ## Explore the dashboard
 
 [Play five chats](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#challenge) · [Compare models](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#results) · [Download CSV or JSON](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#download)
