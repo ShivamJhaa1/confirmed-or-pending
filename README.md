@@ -2,6 +2,8 @@
 
 [Try the live demo](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site)
 
+[Why the models got 208 answers wrong](ERROR_ANALYSIS.md) · [Browse individual errors](https://seven-or-eight-shivam.dreamyquail133.chatgpt.site/#errors)
+
 A restaurant booked your table for 19:00. Two friends suggest 20:00. Someone says “I’ll call them.” Which time goes on your calendar?
 
 Change the last message and see whether the prediction changes with it. You can also enter a fictional chat in the browser. The demo processes it locally.
